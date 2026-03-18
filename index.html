@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>JMXH 拍摄地分布图</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: Arial, sans-serif; }
+#map { width: 100vw; height: 100vh; }
+#info { position: fixed; top: 16px; left: 16px; background: rgba(255,255,255,0.95);
+  padding: 12px 16px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  font-size: 13px; max-width: 220px; z-index: 999; }
+#info h3 { font-size: 14px; margin-bottom: 6px; color: #1F4E79; }
+#info p { color: #666; line-height: 1.5; }
+</style>
+</head>
+<body>
+<div id="info">
+  <h3>JMXH 拍摄地分布</h3>
+  <p>共 27 个地点<br>黄色标记：地址待确认</p>
+</div>
+<div id="map"></div>
+<script>
+window._AMapSecurityConfig = { securityJsCode: '' };
+</script>
+<script src="https://webapi.amap.com/maps?v=2.0&key=72280c98a0394b26b41ab1be04a07c2c"></script>
+<script>
+var locations = [
+  {name:"金色领域", addr:"广东省佛山市南海区桂城街道桂城万科金色领域5座126铺", lng:113.158901, lat:23.039801, found:true},
+  {name:"佛山IFC", addr:"广东省佛山市南海区桂城街道融和路24号", lng:113.156319, lat:23.069669, found:true},
+  {name:"大成律所", addr:"广东省佛山市顺德区新城保利中心T1栋42.44层", lng:113.129958, lat:22.966331, found:true},
+  {name:"名都大酒店", addr:"广东省佛山市南海区盐步广佛路平地路段南68号", lng:113.152482, lat:23.108134, found:true},
+  {name:"宝华大厦", addr:"广东省佛山市南海区桂澜北路20号", lng:113.156593, lat:23.058857, found:true},
+  {name:"丽致汇", addr:"广东省佛山市南海区海八东路38号", lng:113.150673, lat:23.065951, found:true},
+  {name:"宏迈海", addr:"广东省佛山市高明区荷城街道泰兴村委会隔坑村一监区侧", lng:112.839043, lat:22.939154, found:true},
+  {name:"东平大桥", addr:"广东省佛山市禅城区", lng:113.123401, lat:22.974700, found:true},
+  {name:"桂澜北路断桥", addr:"广东省佛山市南海区", lng:113.155265, lat:23.057498, found:true},
+  {name:"盐步圣城桥", addr:"广东省佛山市南海区", lng:113.174104, lat:23.082276, found:true},
+  {name:"禅城区法院", addr:"广东省佛山市禅城区汾江中路140号", lng:113.108496, lat:23.015885, found:true},
+  {name:"佛山体育学校", addr:"广东省佛山市南海区佛山一环辅路", lng:113.012051, lat:23.115938, found:true},
+  {name:"佛山新闻中心录影棚", addr:"广东省佛山市顺德区乐从镇佛山新城岭南大道南8号", lng:113.125074, lat:22.963847, found:true},
+  {name:"何岗新村", addr:"广东省佛山市禅城区", lng:113.123401, lat:22.974700, found:true},
+  {name:"新涌电影街", addr:"广东省佛山市顺德区工业路50号", lng:113.265457, lat:22.776260, found:true},
+  {name:"西樵山民国监狱", addr:"广东省佛山市南海区", lng:112.977241, lat:22.924099, found:true},
+  {name:"西樵山风景区北门内马路", addr:"广东省佛山市南海区西樵镇环山大道", lng:112.976074, lat:22.908475, found:true},
+  {name:"三水同方芦苞医院", addr:"广东省佛山市三水区芦苞镇芦卫街12号", lng:112.899653, lat:23.349652, found:true},
+  {name:"三水翎粤医院", addr:"广东省佛山市三水区三水大道北560号1座", lng:112.920347, lat:23.353316, found:true},
+  {name:"三水河口码头", addr:"广东省佛山市三水区车仔路与桥东街交叉口南200米", lng:112.836104, lat:23.157449, found:true},
+  {name:"顺德凤山桥地区", addr:"广东省佛山市顺德区", lng:113.243302, lat:22.841026, found:true},
+  {name:"顺德港码头", addr:"广东省佛山市顺德区顺德港-中港城码头", lng:113.339871, lat:22.803851, found:true},
+  {name:"顺德职业技术学院", addr:"广东省佛山市顺德区大良街道德胜东路", lng:113.324321, lat:22.809628, found:true},
+  {name:"坊塔", addr:"地址待确认", lng:113.115917, lat:22.969136, found:false},
+  {name:"佛山新城金开街", addr:"地址待确认", lng:113.126842, lat:22.961671, found:false},
+  {name:"新起点房车营地", addr:"地址待确认", lng:113.087791, lat:23.000309, found:false},
+  {name:"西樵山影视城", addr:"地址待确认", lng:112.976074, lat:22.908475, found:false},
+];
+
+var map = new AMap.Map('map', {
+  center: [113.12, 23.02],
+  zoom: 10,
+  mapStyle: 'amap://styles/normal'
+});
+
+locations.forEach(function(loc) {
+  var marker = new AMap.Marker({
+    position: [loc.lng, loc.lat],
+    title: loc.name,
+    icon: new AMap.Icon({
+      size: new AMap.Size(28, 28),
+      image: loc.found
+        ? 'https://webapi.amap.com/theme/v1.3/markers/n/mark_b.png'
+        : 'https://webapi.amap.com/theme/v1.3/markers/n/mark_r.png',
+      imageSize: new AMap.Size(28, 28)
+    }),
+    label: {
+      content: '<div style="background:#fff;border:1px solid #ccc;padding:2px 6px;border-radius:4px;font-size:12px;white-space:nowrap;">' + loc.name + '</div>',
+      offset: new AMap.Pixel(0, -36),
+      direction: 'top'
+    }
+  });
+
+  var infoWindow = new AMap.InfoWindow({
+    content: '<div style="padding:8px;min-width:200px;">' +
+      '<b style="font-size:14px;">' + loc.name + '</b>' +
+      (loc.found ? '' : ' <span style="color:#e74c3c;font-size:11px;">⚠ 待确认</span>') +
+      '<br><span style="color:#666;font-size:12px;line-height:1.8;">' + loc.addr + '</span>' +
+      '<br><span style="color:#999;font-size:11px;">' + loc.lng + ',' + loc.lat + '</span>' +
+      '</div>',
+    offset: new AMap.Pixel(0, -30)
+  });
+
+  marker.on('click', function() {
+    infoWindow.open(map, marker.getPosition());
+  });
+
+  map.add(marker);
+});
+</script>
+</body>
+</html>
